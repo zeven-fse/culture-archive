@@ -1,0 +1,84 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('zeven-theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // CSS follows the system theme when storage is unavailable.
+      }
+    </script>
+  </head>
+  <body>
+    <div class="theme-bar reading-column" hidden>
+      <label for="theme">主题</label>
+      <select id="theme" data-theme-picker>
+        <option value="system">系统</option>
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+      </select>
+    </div>
+    <main class="reading-column">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<script>
+  const picker = document.querySelector<HTMLSelectElement>('[data-theme-picker]');
+  const bar = document.querySelector<HTMLElement>('.theme-bar');
+
+  if (picker && bar) {
+    const root = document.documentElement;
+    picker.value = root.dataset.theme ?? 'system';
+    bar.hidden = false;
+
+    picker.addEventListener('change', () => {
+      const theme = picker.value;
+      if (theme === 'system') {
+        delete root.dataset.theme;
+      } else {
+        root.dataset.theme = theme;
+      }
+
+      try {
+        localStorage.setItem('zeven-theme', theme);
+      } catch {
+        // The selected theme still applies to the current page.
+      }
+    });
+  }
+</script>
+
+<style>
+  .theme-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    padding-top: clamp(1.125rem, 3.5vw, 2.5rem);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+</style>

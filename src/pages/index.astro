@@ -1,0 +1,35 @@
+---
+import ArticleList from '../components/ArticleList.astro';
+import { reviews, shortPosts } from '../data/articles';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const description = '记录文化体验，以及由此产生的思考。';
+---
+
+<SiteLayout title="Zeven" description={description}>
+  <header class="intro">
+    <h1 lang="en">Zeven</h1>
+    <p>{description}</p>
+  </header>
+
+  <ArticleList id="reviews" title="Reviews" articles={reviews} emptyMessage="还没有发布评论。" />
+  <ArticleList id="short-posts" title="Short posts" articles={shortPosts} emptyMessage="还没有发布短文。" />
+</SiteLayout>
+
+<style>
+  .intro {
+    padding-block: clamp(2.75rem, 8vw, 6.25rem) clamp(2.75rem, 6vw, 4.75rem);
+  }
+
+  h1 {
+    margin: 0;
+    font: 400 clamp(4.5rem, 12vw, 6.5rem) / 0.98 var(--font-heading);
+    letter-spacing: -0.065em;
+  }
+
+  p {
+    margin: 1.35rem 0 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 2.4vw, 1.125rem);
+  }
+</style>
