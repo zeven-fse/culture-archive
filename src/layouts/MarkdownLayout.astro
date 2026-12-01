@@ -1,4 +1,6 @@
 ---
+import type { MarkdownHeading } from 'astro';
+import ReadingNavigation from '../components/ReadingNavigation.astro';
 import SiteLayout from './SiteLayout.astro';
 
 interface Props {
@@ -6,12 +8,14 @@ interface Props {
     title: string;
     description: string;
   };
+  headings?: MarkdownHeading[];
 }
 
-const { title, description } = Astro.props.frontmatter;
+const { frontmatter: { title, description }, headings = [] } = Astro.props;
 ---
 
 <SiteLayout title={`${title} | Zeven`} description={description}>
+  <ReadingNavigation slot="site-header" headings={headings} />
   <article class="prose">
     <h1>{title}</h1>
     <slot />

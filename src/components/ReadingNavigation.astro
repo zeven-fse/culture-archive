@@ -1,0 +1,303 @@
+---
+import type { MarkdownHeading } from 'astro';
+import ThemeSwitch from './ThemeSwitch.astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const sections: { heading: MarkdownHeading; children: MarkdownHeading[] }[] = [];
+for (const heading of Astro.props.headings) {
+  const previous = sections.at(-1);
+  if (heading.depth === 2) {
+    sections.push({ heading, children: [] });
+  } else if (heading.depth === 3) {
+    if (previous?.heading.depth === 2) {
+      previous.children.push(heading);
+    } else {
+      sections.push({ heading, children: [] });
+    }
+  }
+}
+
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const anchor = (heading: MarkdownHeading) => `#${encodeURIComponent(heading.slug)}`;
+---
+
+<header class="reading-header" data-reading-header>
+  <div class="reading-column header-row">
+    <a class="home-link" href={home} lang="en">Zeven</a>
+    <div class="header-controls">
+      {sections.length > 0 && (
+        <button type="button" class="contents-toggle" aria-label="打开目录" aria-controls="article-contents" aria-expanded="false" hidden>
+          <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+      )}
+      <ThemeSwitch />
+    </div>
+  </div>
+</header>
+
+{sections.length > 0 && (
+  <nav class="article-contents" id="article-contents" aria-labelledby="contents-title" hidden>
+    <div class="reading-column">
+      <h2 id="contents-title">目录</h2>
+      <ul role="list">
+        {sections.map(({ heading, children }) => (
+          <li>
+            <a href={anchor(heading)}>{heading.text}</a>
+            {children.length > 0 && (
+              <ul role="list">
+                {children.map((child) => <li><a href={anchor(child)}>{child.text}</a></li>)}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-reading-header]');
+  const contents = document.getElementById('article-contents');
+
+  if (header) {
+    const topZone = 80;
+    const scrollThreshold = 24;
+    let previousY = Math.max(window.scrollY, 0);
+    let travel = 0;
+
+    const setHeaderHidden = (hidden: boolean) => {
+      if (header.inert === hidden) return;
+      header.toggleAttribute('data-scroll-hidden', hidden);
+      header.inert = hidden;
+    };
+
+    const resetScroll = () => {
+      previousY = Math.max(window.scrollY, 0);
+      travel = 0;
+      setHeaderHidden(false);
+    };
+
+    window.addEventListener('scroll', () => {
+      const y = Math.max(window.scrollY, 0);
+      const delta = y - previousY;
+      previousY = y;
+
+      if (y <= topZone || contents?.hidden === false || header.querySelector(':focus-visible')) {
+        resetScroll();
+      } else if (delta !== 0) {
+        travel = Math.sign(travel) === Math.sign(delta) ? travel + delta : delta;
+        if (travel >= scrollThreshold) setHeaderHidden(true);
+        if (travel <= -scrollThreshold) setHeaderHidden(false);
+      }
+    }, { passive: true });
+
+    const toggle = header.querySelector<HTMLButtonElement>('.contents-toggle');
+    const main = document.getElementById('site-content');
+
+    if (toggle && contents && main) {
+      const links = [...contents.querySelectorAll('a')];
+      const controls = [...header.querySelectorAll<HTMLElement>('a, button, input'), ...links];
+      let readingY = 0;
+
+      const sizeContents = () => {
+        // Include the root scrollbar gutter so the directory has only one gutter.
+        contents.style.width = `${window.innerWidth}px`;
+      };
+
+      const setContentsOpen = (open: boolean) => {
+        if (open) {
+          readingY = window.scrollY;
+          sizeContents();
+        }
+        contents.hidden = !open;
+        main.inert = open;
+        document.documentElement.classList.toggle('contents-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? '关闭目录' : '打开目录');
+        if (!open && window.scrollY !== readingY) window.scrollTo(0, readingY);
+        resetScroll();
+      };
+
+      const closeContents = () => {
+        setContentsOpen(false);
+        toggle.focus({ preventScroll: true });
+      };
+
+      window.addEventListener('resize', () => {
+        if (!contents.hidden) sizeContents();
+      });
+
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        if (!contents.hidden) {
+          closeContents();
+          return;
+        }
+        setContentsOpen(true);
+        contents.scrollTop = 0;
+        links[0]?.focus({ preventScroll: true });
+      });
+
+      for (const link of links) {
+        link.addEventListener('click', (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+          if (!target) return;
+
+          event.preventDefault();
+          setContentsOpen(false);
+          if (window.location.hash !== link.hash) history.pushState(null, '', link.hash);
+          target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+          target.scrollIntoView();
+          resetScroll();
+        });
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (contents.hidden) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeContents();
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          const index = controls.findIndex((control) => control === document.activeElement);
+          const nextIndex = event.shiftKey
+            ? (index <= 0 ? controls.length - 1 : index - 1)
+            : (index + 1) % controls.length;
+          const next = controls[nextIndex];
+          // Focusing a sticky control can otherwise scroll its normal-flow position into view.
+          next.focus({ preventScroll: header.contains(next) });
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  :global(html:has([data-reading-header])) {
+    scrollbar-gutter: stable;
+  }
+
+  :global(html.contents-open) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .reading-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin-block: 15px 25px;
+    background: var(--background);
+    transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1), background-color 0.2s;
+  }
+
+  .reading-header[data-scroll-hidden] {
+    transform: translateY(-80px);
+    pointer-events: none;
+  }
+
+  .header-row, .header-controls {
+    display: flex;
+    align-items: center;
+  }
+
+  .header-row {
+    justify-content: space-between;
+    padding-block: 15px 10px;
+  }
+
+  .home-link {
+    color: inherit;
+    font: 600 28.8px / 28.8px var(--font-heading);
+    text-decoration: none;
+  }
+
+  .header-controls {
+    height: 28.8px;
+    gap: 4px;
+  }
+
+  .contents-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .menu-icon {
+    display: grid;
+    gap: 4px;
+  }
+
+  .menu-icon i {
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+    transform-origin: center;
+  }
+
+  .contents-toggle[aria-expanded='true'] .menu-icon i:first-child {
+    transform: translateY(5px) rotate(45deg);
+  }
+
+  .contents-toggle[aria-expanded='true'] .menu-icon i:nth-child(2) {
+    opacity: 0;
+  }
+
+  .contents-toggle[aria-expanded='true'] .menu-icon i:last-child {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  .article-contents {
+    position: fixed;
+    inset: 0 auto 0 0;
+    box-sizing: border-box;
+    width: 100%;
+    z-index: 4;
+    padding-block: 130px 25px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    background: var(--background);
+    color: var(--text);
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .article-contents h2 {
+    margin: 0 0 1rem;
+    font: 400 1.75rem / 1.3 var(--font-heading);
+  }
+
+  .article-contents ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-contents ul ul {
+    padding-inline-start: 1.25rem;
+  }
+
+  .article-contents a {
+    display: block;
+    padding-block: 0.45rem;
+  }
+
+  :global(.prose :is(h2, h3)[id]) {
+    scroll-margin-top: 68px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reading-header, .article-contents {
+      transition: none;
+    }
+  }
+</style>

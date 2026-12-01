@@ -1,0 +1,107 @@
+<label class="theme-switch" hidden>
+  <input type="checkbox" role="switch" aria-label="深色模式" />
+  <span class="track" aria-hidden="true"></span>
+</label>
+
+<script>
+  const control = document.querySelector<HTMLLabelElement>('.theme-switch');
+  const input = control?.querySelector('input');
+
+  if (control && input) {
+    const root = document.documentElement;
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
+    const syncSwitch = () => {
+      const theme = root.dataset.theme;
+      input.checked = theme ? theme === 'dark' : system.matches;
+    };
+
+    syncSwitch();
+    control.hidden = false;
+    system.addEventListener('change', syncSwitch);
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      try {
+        const theme = localStorage.getItem('zeven-theme');
+        if (theme === 'light' || theme === 'dark') {
+          root.dataset.theme = theme;
+        } else {
+          delete root.dataset.theme;
+        }
+      } catch {
+        // Keep the current choice when storage is unavailable.
+      }
+      syncSwitch();
+    });
+
+    input.addEventListener('change', () => {
+      const theme = input.checked ? 'dark' : 'light';
+      root.dataset.theme = theme;
+
+      try {
+        localStorage.setItem('zeven-theme', theme);
+      } catch {
+        // The selected theme still applies to the current page.
+      }
+    });
+  }
+</script>
+
+<style>
+  .theme-switch {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .track {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 40px;
+    height: 20px;
+    padding-inline: 2px;
+    border: 1px solid #1f1e1d;
+    border-radius: 32px;
+    background: #faf9f5;
+    transform: translateY(-2px);
+    pointer-events: none;
+  }
+
+  .track::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #1f1e1d;
+  }
+
+  input:checked + .track {
+    justify-content: flex-end;
+  }
+
+  input:focus-visible + .track {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    .track::before {
+      background: ButtonText;
+      forced-color-adjust: none;
+    }
+  }
+</style>
