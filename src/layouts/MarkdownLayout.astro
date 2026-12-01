@@ -1,4 +1,6 @@
 ---
+import SiteLayout from './SiteLayout.astro';
+
 interface Props {
   frontmatter: {
     title: string;
@@ -7,39 +9,11 @@ interface Props {
 }
 
 const { title, description } = Astro.props.frontmatter;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main>
-      <h1>{title}</h1>
-      <slot />
-    </main>
-  </body>
-</html>
-
-<style>
-  html {
-    font-family: system-ui, sans-serif;
-    line-height: 1.65;
-  }
-
-  body {
-    margin: 0;
-  }
-
-  main {
-    max-width: 42rem;
-    margin-inline: auto;
-    padding: clamp(2rem, 8vw, 5rem) 1.25rem;
-  }
-</style>
+<SiteLayout title={`${title} | Zeven`} description={description}>
+  <article class="prose">
+    <h1>{title}</h1>
+    <slot />
+  </article>
+</SiteLayout>

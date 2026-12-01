@@ -1,0 +1,151 @@
+---
+import type { ArticleLink } from '../data/articles';
+
+interface Props {
+  id: string;
+  title: string;
+  articles: ArticleLink[];
+  emptyMessage: string;
+}
+
+const { id, title, articles, emptyMessage } = Astro.props;
+const sortedArticles = [...articles].sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+const pageSizes = [5, 10, 20, 30, 50, 100];
+---
+
+<section aria-labelledby={id} data-article-list>
+  <div class="section-header">
+    <h2 id={id} lang="en">{title}</h2>
+    {sortedArticles.length > 0 && (
+      <label class="page-size" hidden>
+        每页
+        <select aria-label={`${title} 每页篇数`}>
+          {pageSizes.map((size) => <option value={size}>{size}</option>)}
+        </select>
+      </label>
+    )}
+  </div>
+
+  {sortedArticles.length === 0 ? (
+    <p class="empty">{emptyMessage}</p>
+  ) : (
+    <>
+      <ul role="list">
+        {sortedArticles.map(({ title, href }) => <li><a href={href}>{title}</a></li>)}
+      </ul>
+      <nav aria-label={`${title} 分页`} hidden>
+        <button type="button" data-previous>上一页</button>
+        <span role="status"></span>
+        <button type="button" data-next>下一页</button>
+      </nav>
+    </>
+  )}
+</section>
+
+<script>
+  for (const section of document.querySelectorAll('[data-article-list]')) {
+    const sizeControl = section.querySelector<HTMLElement>('.page-size');
+    const size = sizeControl?.querySelector('select');
+    const items = [...section.querySelectorAll('li')];
+    const nav = section.querySelector('nav');
+    const previous = nav?.querySelector('[data-previous]');
+    const next = nav?.querySelector('[data-next]');
+    const status = nav?.querySelector('[role="status"]');
+
+    if (!sizeControl || !size || !nav || !previous || !next || !status) continue;
+
+    let page = 1;
+    const render = () => {
+      const pageSize = Number(size.value);
+      const pageCount = Math.ceil(items.length / pageSize);
+      const start = (page - 1) * pageSize;
+
+      items.forEach((item, index) => {
+        item.hidden = index < start || index >= start + pageSize;
+      });
+
+      nav.hidden = pageCount <= 1;
+      previous.setAttribute('aria-disabled', String(page === 1));
+      next.setAttribute('aria-disabled', String(page === pageCount));
+      status.textContent = `第 ${page} / ${pageCount} 页`;
+    };
+
+    size.addEventListener('change', () => {
+      page = 1;
+      render();
+    });
+    previous.addEventListener('click', () => {
+      if (previous.getAttribute('aria-disabled') === 'true') return;
+      page -= 1;
+      render();
+    });
+    next.addEventListener('click', () => {
+      if (next.getAttribute('aria-disabled') === 'true') return;
+      page += 1;
+      render();
+    });
+
+    render();
+    sizeControl.hidden = false;
+  }
+</script>
+
+<style>
+  section {
+    padding-block: 1.65rem 2.4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  h2 {
+    margin: 0;
+    font: 400 clamp(1.625rem, 4vw, 1.875rem) / 1.25 var(--font-heading);
+    letter-spacing: -0.025em;
+  }
+
+  .empty, ul {
+    margin: 0.75rem 0 0;
+  }
+
+  .empty {
+    color: var(--muted);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+
+  li a {
+    display: inline-block;
+    padding-block: 0.2rem;
+  }
+
+  .page-size, nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  nav {
+    margin-top: 1.25rem;
+  }
+
+  nav span {
+    font-variant-numeric: tabular-nums;
+  }
+</style>
