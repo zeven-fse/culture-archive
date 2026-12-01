@@ -7,14 +7,15 @@ interface Props {
   frontmatter: {
     title: string;
     description: string;
+    publishedAt?: string;
   };
   headings?: MarkdownHeading[];
 }
 
-const { frontmatter: { title, description }, headings = [] } = Astro.props;
+const { frontmatter: { title, description, publishedAt }, headings = [] } = Astro.props;
 ---
 
-<SiteLayout title={`${title} | Zeven`} description={description}>
+<SiteLayout title={`${title} | Zeven`} description={description} publishedAt={publishedAt}>
   <ReadingNavigation slot="site-header" headings={headings} />
   <article class="prose">
     <h1>{title}</h1>
