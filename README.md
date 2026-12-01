@@ -18,13 +18,15 @@ Astro 要求 Node.js `>=22.23.4` 和 npm `>=9.6.5`。GitHub Actions 使用 Node.
 ```text
 .
 ├── src/
-│   ├── components/       # 文章列表及分页
+│   ├── components/       # 文章列表、主题开关及阅读导航
 │   ├── data/             # 首页的文章数据接口
 │   ├── layouts/          # 站点外壳和 Markdown 文章布局
 │   ├── pages/            # Astro 文件路由，index.astro 是首页
 │   └── styles/           # 主题配色、控件及文章排版
 ├── .github/workflows/
 │   └── deploy.yml        # PR 构建验证与 GitHub Pages 部署
+├── docs/design.md       # 设计规范与参考参数
+├── AGENTS.md            # 开发与交付协作约定
 ├── astro.config.mjs      # 静态构建、站点域名与子路径
 ├── tsconfig.json         # TypeScript 配置
 ├── package.json          # 项目依赖与 npm 命令
@@ -54,9 +56,10 @@ npm run preview
 
 ## 设计与维护
 
-- 首页采用最大正文宽度为 `42rem` 的居中单栏，用系统衬线字体突出标题，用系统无衬线字体呈现中文正文和控件。标题链接使用下划线，键盘焦点使用轮廓线。设计参考了个人站点直接陈列作品标题和长文按章节阅读的方式。[参考网站](https://darioamodei.com/)
+- 首页采用最大正文宽度为 `42rem` 的居中单栏，Georgia 标题使用自然字距，中文正文和控件使用系统无衬线字体。完整的设计规范和参考测量见 [docs/design.md](docs/design.md)。
 - 配色、焦点和文章标题、段落、列表、引用、图片等样式集中在 `src/styles/global.css`。直接使用 Astro Markdown 页面时，可通过 Frontmatter 的 `layout` 字段指定 `MarkdownLayout.astro`。该布局与首页共用主题和阅读宽度。
-- 主题默认随系统变化，用户可选择系统、浅色或深色。偏好保存在浏览器的 `localStorage` 中，页面头部脚本在渲染前读取浅色或深色设置。未启用 JavaScript 时，CSS 仍然跟随系统。
+- 首页和文章页共用 `ThemeSwitch.astro` 双状态开关。首次访问跟随系统，手动切换后的浅色或深色选择保存在 `localStorage`，页面头部脚本在渲染前恢复偏好。未启用 JavaScript 时，CSS 仍然跟随系统。
+- `MarkdownLayout.astro` 将 Astro 的标题元数据传给 `ReadingNavigation.astro`。文章内的 H2/H3 可出现在全屏目录中，并使用 Astro 生成的锚点。阅读交互可在仓库外的临时项目副本中放入一篇带 `layout`、`title`、`description` 和 H2/H3 的 Markdown 页面来验证。
 - `ArticleList.astro` 在构建时按 `publishedAt` 降序输出标题链接。启用 JavaScript 后，各分区独立分页，默认每页 5 篇，可选 5、10、20、30、50、100 篇。改变篇数只重置本分区到第一页。空分区隐藏控件，单页隐藏翻页按钮，未启用 JavaScript 时可阅读各分区的完整列表。
 - `src/data/articles.ts` 的 `ArticleLink` 使用 `title`、`href` 和 `publishedAt`，其中 `publishedAt` 为 `Date`。正式接入时，建议用 Astro 内容集合读取 Markdown 和 YAML Frontmatter，校验标题、发布日期和分区，再在构建时转换为 `ArticleLink`。生成文章路由和站内链接时，应带上 `import.meta.env.BASE_URL`。日期用于排序。
 
@@ -92,4 +95,4 @@ npm run preview
 
 ## 开发进度
 
-MVP 0.1 建立项目骨架，MVP 0.2 增加 GitHub Pages 自动部署，MVP 0.3 完成 Zeven 首页、主题切换和独立分页。正式文章、内容集合和文章路由留待后续阶段。
+MVP 0.1 建立项目骨架，MVP 0.2 增加 GitHub Pages 自动部署，MVP 0.3 完成 Zeven 首页和独立分页。MVP 0.3.1 校准标题字距，并加入双状态主题开关、滚动导航和全屏目录。正式内容集合与文章发布流程留待 MVP 0.4。

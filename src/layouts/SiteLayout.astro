@@ -1,4 +1,5 @@
 ---
+import ThemeSwitch from '../components/ThemeSwitch.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -31,54 +32,22 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body>
-    <div class="theme-bar reading-column" hidden>
-      <label for="theme">主题</label>
-      <select id="theme" data-theme-picker>
-        <option value="system">系统</option>
-        <option value="light">浅色</option>
-        <option value="dark">深色</option>
-      </select>
-    </div>
-    <main class="reading-column">
+    <slot name="site-header">
+      <div class="theme-bar reading-column">
+        <ThemeSwitch />
+      </div>
+    </slot>
+    <main id="site-content" class="reading-column">
       <slot />
     </main>
   </body>
 </html>
 
-<script>
-  const picker = document.querySelector<HTMLSelectElement>('[data-theme-picker]');
-  const bar = document.querySelector<HTMLElement>('.theme-bar');
-
-  if (picker && bar) {
-    const root = document.documentElement;
-    picker.value = root.dataset.theme ?? 'system';
-    bar.hidden = false;
-
-    picker.addEventListener('change', () => {
-      const theme = picker.value;
-      if (theme === 'system') {
-        delete root.dataset.theme;
-      } else {
-        root.dataset.theme = theme;
-      }
-
-      try {
-        localStorage.setItem('zeven-theme', theme);
-      } catch {
-        // The selected theme still applies to the current page.
-      }
-    });
-  }
-</script>
-
 <style>
   .theme-bar {
     display: flex;
-    align-items: center;
     justify-content: flex-end;
-    gap: 0.625rem;
-    padding-top: clamp(1.125rem, 3.5vw, 2.5rem);
-    color: var(--muted);
-    font-size: 0.875rem;
+    min-height: 44px;
+    padding-top: clamp(0.625rem, calc(3.5vw - 8px), 2rem);
   }
 </style>
