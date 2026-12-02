@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import { articleSource, getArticles, type ArticleEntry } from '../../data/articles';
+import MarkdownLayout from '../../layouts/MarkdownLayout.astro';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map(({ slug, entry }) => ({ params: { slug }, props: { entry } }));
+}
+
+interface Props {
+  entry: ArticleEntry;
+}
+
+const { entry } = Astro.props;
+const { title, publishedAt } = entry.data;
+const section = entry.collection === 'reviews' ? '作品评论与反思' : '短反思';
+const description = entry.data.description ?? `${title} · Zeven 的${section}。`;
+const { Content, headings } = await render(entry);
+// Astro's Markdown heading metadata does not include headings written as HTML.
+const bodyHtml = entry.rendered?.html.replace(/<!--[\s\S]*?-->/g, '') ?? '';
+if (headings.some(({ depth }) => depth === 1) || /<h1[\s/>]/i.test(bodyHtml)) {
+  throw new Error(`${articleSource(entry)}：页面标题来自 title。请将正文的一级标题改为二级标题（##）。`);
+}
+---
+
+<MarkdownLayout frontmatter={{ title, description, publishedAt }} headings={headings}>
+  <Content />
+</MarkdownLayout>

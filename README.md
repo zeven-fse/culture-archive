@@ -8,7 +8,7 @@
 
 - Astro 7.4.13，构建时生成静态 HTML，供 GitHub Pages 托管。
 - TypeScript 6.0.3，使用 Astro 的严格类型配置。`@astrojs/check` 也会检查 `.astro` 文件。
-- Markdown + YAML Frontmatter，将正文和页面元数据放在同一份源文件中。
+- Astro Content Collections 读取 Markdown + YAML Frontmatter，将正文和页面元数据放在同一份源文件中。
 - npm，使用 `package-lock.json` 锁定依赖，便于复现构建。
 
 Astro 要求 Node.js `>=22.23.4` 和 npm `>=9.6.5`。GitHub Actions 使用 Node.js 24，建议本地使用同一主版本。
@@ -19,13 +19,17 @@ Astro 要求 Node.js `>=22.23.4` 和 npm `>=9.6.5`。GitHub Actions 使用 Node.
 .
 ├── src/
 │   ├── components/       # 文章列表、主题开关及阅读导航
-│   ├── data/             # 首页的文章数据接口
+│   ├── content/
+│   │   ├── reviews/       # 作品评论及衍生反思
+│   │   └── short-posts/   # 独立短反思
+│   ├── content.config.ts  # 内容集合及 Frontmatter 校验
+│   ├── data/             # 文章 slug 校验与首页链接
 │   ├── layouts/          # 站点外壳和 Markdown 文章布局
-│   ├── pages/            # Astro 文件路由，index.astro 是首页
+│   ├── pages/            # 首页与 articles/[slug].astro 静态文章路由
 │   └── styles/           # 主题配色、控件及文章排版
 ├── .github/workflows/
 │   └── deploy.yml        # PR 构建验证与 GitHub Pages 部署
-├── docs/design.md       # 设计规范与参考参数
+├── docs/                # 设计规范与 Markdown 发布指南
 ├── AGENTS.md            # 开发与交付协作约定
 ├── astro.config.mjs      # 静态构建、站点域名与子路径
 ├── tsconfig.json         # TypeScript 配置
@@ -57,11 +61,12 @@ npm run preview
 ## 设计与维护
 
 - 首页采用最大正文宽度为 `42rem` 的居中单栏，Georgia 标题使用自然字距，中文正文和控件使用系统无衬线字体。完整的设计规范和参考测量见 [docs/design.md](docs/design.md)。
-- 配色、焦点和文章标题、段落、列表、引用、图片等样式集中在 `src/styles/global.css`。直接使用 Astro Markdown 页面时，可通过 Frontmatter 的 `layout` 字段指定 `MarkdownLayout.astro`。该布局与首页共用主题和阅读宽度。
+- 配色、焦点和文章标题、段落、列表、引用、图片等样式集中在 `src/styles/global.css`。文章通过 `MarkdownLayout.astro` 与首页共用主题和阅读宽度。
 - 首页和文章页共用 `ThemeSwitch.astro` 双状态开关。首次访问跟随系统，手动切换后的浅色或深色选择保存在 `localStorage`，页面头部脚本在渲染前恢复偏好。未启用 JavaScript 时，CSS 仍然跟随系统。
-- `MarkdownLayout.astro` 将 Astro 的标题元数据传给 `ReadingNavigation.astro`。文章内的 H2/H3 可出现在全屏目录中，并使用 Astro 生成的锚点。阅读交互可在仓库外的临时项目副本中放入一篇带 `layout`、`title`、`description` 和 H2/H3 的 Markdown 页面来验证。
+- 文章路由用 Astro 内容集合的 `render()` 生成正文，将 H2/H3 和锚点交给阅读导航。标题来自 Frontmatter，正文从 H2 开始。
 - `ArticleList.astro` 在构建时按 `publishedAt` 降序输出标题链接。启用 JavaScript 后，各分区独立分页，默认每页 5 篇，可选 5、10、20、30、50、100 篇。改变篇数只重置本分区到第一页。空分区隐藏控件，单页隐藏翻页按钮，未启用 JavaScript 时可阅读各分区的完整列表。
-- `src/data/articles.ts` 的 `ArticleLink` 使用 `title`、`href` 和 `publishedAt`，其中 `publishedAt` 为 `Date`。正式接入时，建议用 Astro 内容集合读取 Markdown 和 YAML Frontmatter，校验标题、发布日期和分区，再在构建时转换为 `ArticleLink`。生成文章路由和站内链接时，应带上 `import.meta.env.BASE_URL`。日期用于排序。
+- `src/content.config.ts` 校验 Frontmatter，`src/data/articles.ts` 校验全站 slug、使用子路径生成首页链接。日期保留为 `YYYY-MM-DD` 字符串，按日期降序、同日按 slug 升序。文章生成到 `/culture-archive/articles/{slug}/`。
+- 两个内容集合可以为空。新增或维护文章时使用 [Markdown 发布指南](docs/publishing.md) 中的模板和流程。真实文章导入及最终发布体验验收留待 MVP 1.0，测试内容放在仓库外的隔离副本中。
 
 ## GitHub Pages
 
@@ -95,4 +100,4 @@ npm run preview
 
 ## 开发进度
 
-MVP 0.1 建立项目骨架，MVP 0.2 增加 GitHub Pages 自动部署，MVP 0.3 完成 Zeven 首页和独立分页。MVP 0.3.1 校准标题字距，并加入双状态主题开关、滚动导航和全屏目录。正式内容集合与文章发布流程留待 MVP 0.4。
+MVP 0.1 建立项目骨架，MVP 0.2 增加 GitHub Pages 自动部署，MVP 0.3 完成 Zeven 首页和独立分页。MVP 0.3.1 校准标题字距，加入双状态主题开关、滚动导航和全屏目录。MVP 0.4 接入 Markdown 内容集合、静态文章路由和发布指南。
