@@ -4,6 +4,7 @@
 
 - Zeven、Reviews 和 Short posts 使用 Georgia 衬线字族，`letter-spacing: normal`，保留字体自身的字距。文章标题共用该衬线字族，中文依次使用可用的 Songti SC、Noto Serif CJK SC、SimSun 等系统字体。中文正文保持系统无衬线字体。
 - 首页采用居中的 `42rem` 阅读栏，内容为站名、一句定位和两个分区。Reviews 收录书影音游评论及衍生反思，Short posts 收录独立短反思。各分区只列标题链接，发布日期用于降序排序。
+- Reviews 和 Short posts 的文章标题使用 `0.08em` 下划线粗细和 `0.1em` 偏移，随文字自然换行。鼠标悬停只改变文字及下划线颜色，移入和移出均使用 `color 0.2s linear`。浅色默认 `#365544`、悬停 `#607366`，深色默认 `#c0d6bb`、悬停 `#8d9f88`。悬停色只用于支持悬停的精细指针，系统启用减少动态效果时立即切换颜色。保留标题链接的现有点击范围和键盘焦点提示。
 - 各分区独立分页，默认每页 5 篇，可选 5、10、20、30、50、100 篇。更改篇数后本分区回到第一页。空分区显示空状态，单页隐藏翻页按钮，禁用 JavaScript 时可阅读完整列表。
 - 现有全站浅色和深色配色分别以 `#f8f7f2` 和 `#1b1d19` 为背景。页面强调文字、留白和清晰的键盘焦点。参考 Apple 中国官网的排版质量和层级。[参考网站](https://www.apple.com.cn/)
 
@@ -15,10 +16,11 @@
 
 ## 参考实测参数与 Zeven 实现
 
-以下实测值来自参考站的 Chrome DevTools 检查及滚动记录。Zeven 采用与自身版式相容的行为和尺寸，并独立实现。 [参考首页](https://darioamodei.com/) · [参考长文](https://darioamodei.com/essay/the-adolescence-of-technology)
+以下参考值来自参考站的 Chrome DevTools 检查、滚动记录和公开样式表。Zeven 采用与自身版式相容的行为和尺寸，并独立实现。[参考首页](https://darioamodei.com/) · [参考长文](https://darioamodei.com/essay/the-adolescence-of-technology)
 
 | 部位 | 参考实测 | Zeven 的实现选择 |
 | --- | --- | --- |
+| 首页文章标题链接 | Essays 与 Short posts 共用下划线规则。粗细 `0.08em`、偏移 `0.1em`、颜色过渡 `0.2s linear`。公开 CSS 中浅色为 `#1f1e1d` → `#5e5d59`，深色为 `#f0eee6` → `#b0aea5` | 采用相同的下划线与颜色过渡，沿用 Zeven 的字号、行高、布局和主题配色 |
 | 主题开关 | checkbox；外壳 `40 × 20px`、`1px solid #1f1e1d`、圆角 `32px`、背景 `#faf9f5`、`translateY(-2px)`；深浅色共用外壳 | 沿用实测外壳，采用 `14px` 滑块及 `44 × 44px` 点击区，使用有名称的 `switch` |
 | 顶栏 | `position: sticky`、`top: 0`、约 `53.8px` 高、`padding: 15px 0 10px`、`margin: 15px 0 25px`；内部 flex 居中并两端对齐；名称 `28.8px`、字重 `600`、行高 `28.8px`、自然字距；`z-index: 5`、无阴影或模糊；目录按钮 `44 × 44px` | 沿用尺寸和层级，名称用本站衬线字族，背景用站点当前主题 |
 | 顶栏过渡 | `transform` 为 `0.3s cubic-bezier(0.165, 0.84, 0.44, 1)`，背景 `0.2s`；隐藏时 `translateY(-80px)`，显示时 `transform: none`，滚动时显示位置为 `0px` | 同方向累计 `24px` 触发切换，距页面顶部 `80px` 内保持显示。触发阈值为 Zeven 自定 |
