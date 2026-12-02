@@ -134,6 +134,22 @@ const pageSizes = [5, 10, 20, 30, 50, 100];
   li a {
     display: inline-block;
     padding-block: 0.2rem;
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.1em;
+    transition: color 0.2s linear;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    li a:hover {
+      color: light-dark(#607366, #8d9f88);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    li a {
+      transition: none;
+    }
   }
 
   .page-size, nav {
