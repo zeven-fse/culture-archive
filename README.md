@@ -29,6 +29,7 @@ Astro 要求 Node.js `>=22.23.4` 和 npm `>=9.6.5`。GitHub Actions 使用 Node.
 │   └── styles/           # 主题配色、控件及文章排版
 ├── .github/workflows/
 │   └── deploy.yml        # PR 构建验证与 GitHub Pages 部署
+├── public/              # 站点图标等静态资源
 ├── docs/                # 设计规范与 Markdown 发布指南
 ├── AGENTS.md            # 开发与交付协作约定
 ├── astro.config.mjs      # 静态构建、站点域名与子路径
@@ -66,7 +67,13 @@ npm run preview
 - 文章路由用 Astro 内容集合的 `render()` 生成正文，将 H2/H3 和锚点交给阅读导航。标题来自 Frontmatter，正文从 H2 开始。
 - `ArticleList.astro` 在构建时按 `publishedAt` 降序输出标题链接。启用 JavaScript 后，各分区独立分页，默认每页 5 篇，可选 5、10、20、30、50、100 篇。改变篇数只重置本分区到第一页。空分区隐藏控件，单页隐藏翻页按钮，未启用 JavaScript 时可阅读各分区的完整列表。
 - `src/content.config.ts` 校验 Frontmatter，`src/data/articles.ts` 校验全站 slug、使用子路径生成首页链接。日期保留为 `YYYY-MM-DD` 字符串，按日期降序、同日按 slug 升序。文章生成到 `/culture-archive/articles/{slug}/`。
-- 两个内容集合可以为空。新增或维护文章时使用 [Markdown 发布指南](docs/publishing.md) 中的模板和流程。真实文章导入及最终发布体验验收留待 MVP 1.0，测试内容放在仓库外的隔离副本中。
+- 两个内容集合可以为空。新增或维护文章时使用 [Markdown 发布指南](docs/publishing.md) 中的模板和流程。测试内容放在仓库外的隔离副本中。
+
+## AI 协作与合并
+
+Zeven 是纯静态公开阅读网站。用户确定需求、授权范围、内容公开及重大决策。Codex 实现、测试、提交开发分支并创建或更新 PR。Web ChatGPT 通过 GitHub 插件管理文章并独立审查开发 PR。GitHub 保存文件及版本，GitHub Actions 自动构建和部署。
+
+已明确授权的常规功能、修复、重构、文档维护和文章发布，在最新提交通过审查、必要测试和 CI，且范围合规、无冲突并符合仓库保护规则后，可由 ChatGPT 通过 PR 合并，无需用户重复确认。重大视觉变更、架构调整、权限变更、额外费用、文章删除和内容公开须有用户明确授权。合并条件和交付要求见 [AGENTS.md](AGENTS.md)。
 
 ## GitHub Pages
 

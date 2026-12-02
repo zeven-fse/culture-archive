@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="710" viewBox="155 145 710 710">
+  <title>Zeven</title>
+  <rect x="155" y="145" width="710" height="710" fill="#FFFFFF"/>
+  <rect x="250" y="254" width="567" height="538" fill="#000000"/>
+  <rect x="200" y="202" width="543" height="526" fill="#FFFFFF" stroke="#000000" stroke-width="10"/>
+  <path d="M354 300 H606 V345 L420 576 H609 V626 H343 V578 L532 345 H354 Z" fill="#000000"/>
+</svg>

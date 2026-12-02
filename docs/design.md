@@ -8,6 +8,19 @@
 - 各分区独立分页，默认每页 5 篇，可选 5、10、20、30、50、100 篇。更改篇数后本分区回到第一页。空分区显示空状态，单页隐藏翻页按钮，禁用 JavaScript 时可阅读完整列表。
 - 现有全站浅色和深色配色分别以 `#f8f7f2` 和 `#1b1d19` 为背景。页面强调文字、留白和清晰的键盘焦点。参考 Apple 中国官网的排版质量和层级。[参考网站](https://www.apple.com.cn/)
 
+## Favicon
+
+黑白 Z 字形、直角边框、叠层和紧凑裁切以用户确认的 `public/zeven-favicon.svg` 原文件为准。深浅色共用同一图标。派生资源按原 SVG 的整个方形画布等比例导出，保留笔画、边距和颜色。
+
+| 资源 | 格式与尺寸 |
+| --- | --- |
+| `public/zeven-favicon.svg` | 主图标，SVG 原文件，`710 × 710` 画布，声明 `sizes="any"` |
+| `public/favicon-16x16.png`、`public/favicon-32x32.png`、`public/favicon-48x48.png` | 对应尺寸的 PNG 兼容图标 |
+| `public/favicon.ico` | ICO 兼容图标，包含 `16 × 16`、`32 × 32`、`48 × 48` 三帧 |
+| `public/apple-touch-icon.png` | `180 × 180` PNG，供 Apple Touch Icon 使用 |
+
+首页和文章页由 `SiteLayout.astro` 统一声明资源。图标路径取自 Astro 的 `BASE_URL`，生产网址使用 `/culture-archive/` 前缀。
+
 ## 主题与阅读
 
 - 首页和文章页共用一个双状态主题开关。首次访问随系统，系统变化会更新未手动设置的页面。手动切换将浅色或深色存入 `localStorage` 的 `zeven-theme`，页面头部在渲染前恢复偏好。开关可用键盘操作，滑块在左侧表示浅色，在右侧表示深色。
