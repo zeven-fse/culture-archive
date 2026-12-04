@@ -56,7 +56,7 @@ description: "《赛博朋克：边缘行者》第二季前两集观影手记。
 
 还有日落汽车旅馆（Sunset Motel）的登场，瞬间唤起了我玩《赛博朋克 2077》时的记忆。
 
-[在豆瓣原文查看此处配图](https://movie.douban.com/review/17864328/)。
+![夜之城的日落汽车旅馆（Sunset Motel）](./images/cyberpunk-edgerunners-sunset-motel.webp)
 
 我开始理解这些视觉致敬和彩蛋的吸引力：当识别出某种熟悉的艺术风格、镜头语言或游戏场景时，会产生一种会心一笑的愉悦。
 
