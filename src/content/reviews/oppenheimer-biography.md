@@ -95,4 +95,4 @@ publishedAt: "2026-12-03"
 
 这或许就是阅读传记的价值。
 
-[原文发布于微信读书](https://weread.qq.com/review-detail?reviewid=243624338_8e4dPvZON&type=4)
+<a href="https://weread.qq.com/review-detail?reviewid=243624338_8e4dPvZON&amp;type=4" rel="noreferrer" referrerpolicy="no-referrer">原文发布于微信读书</a>
