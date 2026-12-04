@@ -3,7 +3,7 @@ import ArticleList from '../components/ArticleList.astro';
 import { getArticles, toArticleLink } from '../data/articles';
 import SiteLayout from '../layouts/SiteLayout.astro';
 
-const description = '记录文化体验，以及由此产生的思考。';
+const description = '记录我的思考，沉淀个人 Context。';
 const articles = await getArticles();
 const reviews = articles.filter(({ entry }) => entry.collection === 'reviews').map(toArticleLink);
 const shortPosts = articles.filter(({ entry }) => entry.collection === 'short-posts').map(toArticleLink);
