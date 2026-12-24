@@ -3,18 +3,22 @@ import ArticleList from '../components/ArticleList.astro';
 import { getArticles, toArticleLink } from '../data/articles';
 import SiteLayout from '../layouts/SiteLayout.astro';
 
+import { connected } from '../data/library';
+import Account from '../components/Account.astro';
 const description = '记录我的思考，沉淀个人 Context。';
-const articles = await getArticles();
+const articles = connected ? [] : await getArticles();
 const reviews = articles.filter(({ entry }) => entry.collection === 'reviews').map(toArticleLink);
 const shortPosts = articles.filter(({ entry }) => entry.collection === 'short-posts').map(toArticleLink);
 ---
 
 <SiteLayout title="Zeven" description={description}>
+  {connected && <Account slot="account" />}
   <header class="intro">
     <h1 lang="en">Zeven</h1>
     <p>{description}</p>
   </header>
 
+  {connected && <p id="loading" role="status">正在读取文章…<noscript>请启用 JavaScript 阅读文章。</noscript></p>}
   <ArticleList id="reviews" title="Reviews" articles={reviews} emptyMessage="还没有发布评论。" />
   <ArticleList id="short-posts" title="Short posts" articles={shortPosts} emptyMessage="还没有发布短文。" />
 </SiteLayout>

@@ -4,6 +4,7 @@ import ThemeSwitch from './ThemeSwitch.astro';
 
 interface Props {
   headings: MarkdownHeading[];
+  dynamic?: boolean;
 }
 
 const sections: { heading: MarkdownHeading; children: MarkdownHeading[] }[] = [];
@@ -28,7 +29,7 @@ const anchor = (heading: MarkdownHeading) => `#${encodeURIComponent(heading.slug
   <div class="reading-column header-row">
     <a class="home-link" href={home} lang="en">Zeven</a>
     <div class="header-controls">
-      {sections.length > 0 && (
+      {(Astro.props.dynamic || sections.length > 0) && (
         <button type="button" class="contents-toggle" aria-label="打开目录" aria-controls="article-contents" aria-expanded="false" hidden>
           <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
@@ -38,8 +39,8 @@ const anchor = (heading: MarkdownHeading) => `#${encodeURIComponent(heading.slug
   </div>
 </header>
 
-{sections.length > 0 && (
-  <nav class="article-contents" id="article-contents" aria-labelledby="contents-title" hidden>
+{(Astro.props.dynamic || sections.length > 0) && (
+  <nav data-waiting={Astro.props.dynamic} class="article-contents" id="article-contents" aria-labelledby="contents-title" hidden>
     <div class="reading-column">
       <h2 id="contents-title">目录</h2>
       <ul role="list">
@@ -62,7 +63,7 @@ const anchor = (heading: MarkdownHeading) => `#${encodeURIComponent(heading.slug
   const header = document.querySelector<HTMLElement>('[data-reading-header]');
   const contents = document.getElementById('article-contents');
 
-  if (header) {
+  function init(header: HTMLElement) {
     const topZone = 80;
     const scrollThreshold = 24;
     let previousY = Math.max(window.scrollY, 0);
@@ -97,7 +98,7 @@ const anchor = (heading: MarkdownHeading) => `#${encodeURIComponent(heading.slug
     const toggle = header.querySelector<HTMLButtonElement>('.contents-toggle');
     const main = document.getElementById('site-content');
 
-    if (toggle && contents && main) {
+    if (toggle && contents && main && contents.querySelector("a")) {
       const links = [...contents.querySelectorAll('a')];
       const controls = [...header.querySelectorAll<HTMLElement>('a, button, input'), ...links];
       let readingY = 0;
@@ -174,6 +175,11 @@ const anchor = (heading: MarkdownHeading) => `#${encodeURIComponent(heading.slug
         }
       });
     }
+  }
+  if (header) {
+    if (contents?.hasAttribute('data-waiting')) {
+      contents.addEventListener('headings-ready', () => init(header), {once: true});
+    } else init(header);
   }
 </script>
 
@@ -276,17 +282,17 @@ const anchor = (heading: MarkdownHeading) => `#${encodeURIComponent(heading.slug
     font: 400 1.75rem / 1.3 var(--font-heading);
   }
 
-  .article-contents ul {
+  .article-contents :global(ul) {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .article-contents ul ul {
+  .article-contents :global(ul ul) {
     padding-inline-start: 1.25rem;
   }
 
-  .article-contents a {
+  .article-contents :global(a) {
     display: block;
     padding-block: 0.45rem;
   }

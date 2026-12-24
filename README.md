@@ -1,5 +1,7 @@
 # Zeven · culture-archive
 
+站主登录与逐篇公开功能的启用、迁移和验收流程见[文章可见性指南](docs/visibility.md)。
+
 记录文化体验，以及由此产生的思考。
 
 **Reviews** 收录书影音游评论和由作品衍生的反思，**Short posts** 收录独立的短反思。

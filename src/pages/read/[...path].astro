@@ -1,0 +1,9 @@
+---
+import Reader from '../../components/Reader.astro';
+import { connected } from '../../data/library';
+
+export function getStaticPaths() {
+  return connected ? [{params: {path: undefined}}] : [];
+}
+---
+<Reader />
