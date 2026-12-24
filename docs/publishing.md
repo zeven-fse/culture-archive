@@ -1,5 +1,7 @@
 # Markdown 文章发布指南
 
+启用 Supabase 后，按[文章可见性指南](visibility.md)导入和管理文章。以下静态发布流程只用于切换前的已确认公开内容。
+
 Zeven 是纯静态公开阅读网站。用户决定内容公开和授权范围，Web ChatGPT 通过 GitHub 插件维护 Markdown、管理内容 PR，并独立审查 Codex 的开发 PR。Codex 负责网站开发、测试及开发 PR，GitHub 保存版本，GitHub Actions 负责构建和部署。
 
 ## 选择目录

@@ -1,0 +1,102 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ReadingNavigation from './ReadingNavigation.astro';
+interface Props { slug?: string }
+---
+<SiteLayout title="阅读 | Zeven" description="Zeven">
+  <ReadingNavigation slot="site-header" dynamic headings={[]} />
+  <p role="status" id="message">正在读取文章…<noscript>请启用 JavaScript 阅读文章。</noscript></p>
+  <div id="access" hidden>
+    <span></span>
+    <button id="change"></button>
+  </div>
+  <article class="prose" data-slug={Astro.props.slug}></article>
+  <div id="preview" hidden>
+    <p>以上是访客将看到的全文。公开后，任何人都可以读取、保存和转发 Markdown 原文及配图。</p>
+    <button id="cancel">取消</button>
+    <button id="publish">确认公开</button>
+  </div>
+  <dialog aria-labelledby="withdraw-title">
+    <h2 id="withdraw-title">改为仅自己可见？</h2>
+    <p>访客将无法再通过网站打开这篇文章。已保存的副本和过去的公开仓库记录仍可能存在。</p>
+    <form method="dialog">
+      <button value="cancel">取消</button>
+      <button value="withdraw">确认撤回</button>
+    </form>
+  </dialog>
+</SiteLayout>
+<script>
+  import { owner, read, setVisibility, onExit } from '../lib/library';
+  import { renderPage } from '../lib/render';
+  import { base } from '../data/library';
+
+  const article = document.querySelector('article')!;
+  const status = document.getElementById('message')!;
+  const access = document.getElementById('access')!;
+  const label = access.querySelector('span')!;
+  const change = document.querySelector<HTMLButtonElement>('#change')!;
+  const preview = document.getElementById('preview')!;
+  const publish = document.querySelector<HTMLButtonElement>('#publish')!;
+  const cancel = document.querySelector<HTMLButtonElement>('#cancel')!;
+  const dialog = document.querySelector('dialog')!;
+  const slug = article.dataset.slug ?? new URLSearchParams(location.search).get('id') ?? '';
+  function message(text: string) {
+    status.textContent = text;
+    status.hidden = false;
+  }
+  async function show() {
+    const mine = await owner();
+    if (mine) onExit(() => { document.body.hidden = true; location.replace(base); });
+    const row = /^[a-z0-9-]{1,128}$/.test(slug) ? await read(slug, mine) : null;
+    if (!row) return message('找不到这篇文章。');
+    renderPage(article, row);
+    status.hidden = true;
+    if (!mine) return;
+    access.hidden = false;
+    const mode = (previewing: boolean) => {
+      label.textContent = row.is_public ? '公开' : previewing ? '公开预览 · 尚未公开' : '仅自己可见';
+      change.textContent = row.is_public ? '改为仅自己可见' : previewing ? '退出预览' : '预览并公开';
+      preview.hidden = !previewing;
+    };
+    mode(false);
+    const save = async () => {
+      change.disabled = publish.disabled = cancel.disabled = true;
+      try {
+        await setVisibility(row, !row.is_public);
+        location.reload();
+      } catch {
+        preview.hidden = true;
+        access.hidden = true;
+        message('未能确认变更。文章可能已更新，请刷新后重新核对。');
+        window.scrollTo(0,0);
+      }
+    };
+    change.onclick = () => {
+      if (row.is_public) {
+        dialog.returnValue = '';
+        dialog.showModal();
+      } else {
+        mode(!!preview.hidden);
+        window.scrollTo(0,0);
+      }
+    };
+    cancel.onclick = () => { mode(false); change.focus(); };
+    publish.onclick = save;
+    dialog.onclose = () => { if (dialog.returnValue === 'withdraw') save(); };
+  }
+  addEventListener('pagehide', () => { document.body.hidden = true; });
+  addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+  show().catch(() => { message('文章加载失败，请刷新重试。'); });
+</script>
+<style>
+  #access, #preview { padding-block: 1rem; color: var(--muted); border-block: 1px solid var(--line); }
+  #access { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; justify-content: space-between; }
+  #access + article { padding-top: 2rem; }
+  #preview p { margin-top: 0; }
+  #preview, form { text-align: end; }
+  #preview p { text-align: start; }
+  #publish, [value=withdraw] { margin-left: .5rem; background: var(--link); color: var(--background); }
+  dialog { background: var(--background); color: var(--text); width: min(25rem,75vw); padding: 1.6rem; border: 1px solid var(--line); border-radius: 8px; }
+  dialog::backdrop { background: #14141355; }
+  h2 { margin: 0; font-family: var(--font-heading); }
+</style>

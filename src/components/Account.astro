@@ -1,0 +1,69 @@
+<button hidden id="account">登录</button>
+<dialog aria-labelledby="signin-title">
+  <form id="signin" method="dialog">
+    <h2 id="signin-title">登录 Zeven</h2>
+    <label>邮箱<input type="email" required autocomplete="username" /></label>
+    <label>密码<input type="password" required autocomplete="current-password" /></label>
+    <p role="alert"></p>
+    <div>
+      <button type="button">取消</button>
+      <button type="submit">登录</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  import { list, owner, login, logout, onExit } from '../lib/library';
+  const account = document.querySelector<HTMLButtonElement>('#account')!;
+  const dialog = document.querySelector('dialog')!;
+  const status = document.getElementById('loading')!;
+  const form = document.querySelector<HTMLFormElement>('#signin')!;
+  const error = form.querySelector('p')!;
+  const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  form.querySelector<HTMLButtonElement>('button[type=button]')!.onclick = () => dialog.close();
+  dialog.onclose = () => { form.reset(); error.textContent = ''; };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    error.textContent = '正在登录…';
+    try {
+      await login(form.querySelector('input')!.value.trim(), form.querySelector<HTMLInputElement>('[type=password]')!.value);
+      location.reload();
+    } catch {
+      error.textContent = '无法登录，请检查账号和密码。';
+      submit.disabled = false;
+    }
+  };
+  async function start() {
+    try {
+      const mine = await owner();
+      if (mine) {
+        account.textContent = '退出登录';
+        onExit(() => location.reload());
+      }
+      account.onclick = async () => {
+        if (!mine) return dialog.showModal();
+        document.querySelector('main')!.hidden = true;
+        try { await logout(); } finally { location.reload(); }
+      };
+      account.hidden = false;
+      const rows = await list(mine);
+      document.querySelectorAll('[data-article-list]').forEach(section =>
+        section.dispatchEvent(new CustomEvent('library-ready', {detail: {rows, owner: mine}})));
+      status.hidden = true;
+    } catch { status.textContent = '暂时无法读取文章，请刷新重试。'; }
+  }
+  addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+  addEventListener('pagehide', () => { document.body.hidden = true; });
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start, {once:true});
+</script>
+<style>
+  #account { border: 0; color: var(--muted); font-size: .9rem; }
+  dialog { background: var(--background); color: var(--text); width: min(20rem, 75vw); padding: 1.6rem; border: 1px solid var(--line); border-radius: 8px; }
+  dialog::backdrop { background: #14141355; }
+  h2 { margin: 0 0 1rem; font-family: var(--font-heading); }
+  label { display: block; margin-bottom: 1rem; }
+  input { display: block; padding: .45rem; box-sizing: border-box; width: 100%; font: inherit; border: 1px solid var(--control-border); border-radius: 4px; background: var(--background); color: inherit; }
+  form div { display: flex; justify-content: end; gap: .6rem; }
+  button[type=submit] { background: var(--link); color: var(--background); }
+</style>

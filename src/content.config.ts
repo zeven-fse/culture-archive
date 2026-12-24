@@ -1,3 +1,4 @@
+import { connected } from './data/library';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
@@ -12,7 +13,7 @@ const articleSchema = z.strictObject({
 
 function articleCollection(directory: string) {
   return defineCollection({
-    loader: glob({
+    loader: connected ? async () => [] : glob({
       base: `./src/content/${directory}`,
       pattern: '**/*.md',
       // Preserve each source entry so a conflicting public slug cannot overwrite it.

@@ -1,4 +1,5 @@
 ---
+import { connected } from '../data/library';
 import type { ArticleLink } from '../data/articles';
 
 interface Props {
@@ -17,10 +18,10 @@ const sortedArticles = [...articles].sort((a, b) => {
 const pageSizes = [5, 10, 20, 30, 50, 100];
 ---
 
-<section aria-labelledby={id} data-article-list>
+<section aria-labelledby={id} data-article-list hidden={connected}>
   <div class="section-header">
     <h2 id={id} lang="en">{title}</h2>
-    {sortedArticles.length > 0 && (
+    {(connected || sortedArticles.length > 0) && (
       <label class="page-size" hidden>
         每页
         <select aria-label={`${title} 每页篇数`}>
@@ -30,9 +31,9 @@ const pageSizes = [5, 10, 20, 30, 50, 100];
     )}
   </div>
 
-  {sortedArticles.length === 0 ? (
-    <p class="empty">{emptyMessage}</p>
-  ) : (
+  <p class="empty" hidden={connected || sortedArticles.length > 0}>{emptyMessage}</p>
+  {connected && <template><li><a></a> <small></small></li></template>}
+  {(connected || sortedArticles.length > 0) && (
     <>
       <ul role="list">
         {sortedArticles.map(({ title, href }) => <li><a href={href}>{title}</a></li>)}
@@ -47,7 +48,24 @@ const pageSizes = [5, 10, 20, 30, 50, 100];
 </section>
 
 <script>
-  for (const section of document.querySelectorAll('[data-article-list]')) {
+  import { base, legacy, type Entry } from '../data/library';
+  function setup(section: HTMLElement, rows?: Entry[], owner = false) {
+    if (rows) {
+      section.toggleAttribute('data-owner', owner);
+      const list = section.querySelector('ul')!;
+      const template = section.querySelector('template')!;
+      for (const row of rows) {
+        const li = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        const a = li.querySelector('a')!;
+        a.textContent = row.title;
+        a.href = base + (legacy.includes(row.slug) ? 'articles/' + row.slug + '/' : 'read/?id=' + encodeURIComponent(row.slug));
+        if (owner) li.querySelector('small')!.textContent = row.is_public ? '公开' : '仅自己可见';
+        list.append(li);
+      }
+      section.hidden = false;
+      section.querySelector<HTMLElement>('.empty')!.hidden = !!rows.length;
+      if (!rows.length) return;
+    }
     const sizeControl = section.querySelector<HTMLElement>('.page-size');
     const size = sizeControl?.querySelector('select');
     const items = [...section.querySelectorAll('li')];
@@ -56,7 +74,7 @@ const pageSizes = [5, 10, 20, 30, 50, 100];
     const next = nav?.querySelector('[data-next]');
     const status = nav?.querySelector('[role="status"]');
 
-    if (!sizeControl || !size || !nav || !previous || !next || !status) continue;
+    if (!sizeControl || !size || !nav || !previous || !next || !status) return;
 
     let page = 1;
     const render = () => {
@@ -92,9 +110,26 @@ const pageSizes = [5, 10, 20, 30, 50, 100];
     render();
     sizeControl.hidden = false;
   }
+  for (const section of document.querySelectorAll<HTMLElement>('[data-article-list]')) {
+    if (!section.hidden) setup(section);
+    else section.addEventListener('library-ready', event => {
+      const {rows, owner} = (event as CustomEvent<{rows: Entry[], owner: boolean}>).detail;
+      setup(section, rows.filter(row => row.section === section.getAttribute('aria-labelledby')), owner);
+    }, {once:true});
+  }
 </script>
 
 <style>
+  section[data-owner] li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  small { color: var(--muted); white-space: nowrap; }
+  small:empty { display: none; }
+  li a { overflow-wrap: anywhere; }
   section {
     padding-block: 1.65rem 2.4rem;
     border-top: 1px solid var(--line);
