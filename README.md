@@ -1,6 +1,8 @@
 # Zeven · culture-archive
 
-站主登录与逐篇公开功能的启用、迁移和验收流程见[文章可见性指南](docs/visibility.md)。
+当前版本通过 Supabase 获取正文和配图。GitHub Pages 只发布页面外壳，阅读需要 JavaScript。新文章默认仅站主可见。请按[文章可见性指南](docs/visibility.md)导入、授权和验收，不要把文章或凭证写进仓库。
+
+原有 7 个公开网址继续有效。新文章使用 `/culture-archive/read/?id=<slug>`。下文关于 Markdown 文件、构建时生成文章内容和禁用 JavaScript 的说明仅适用于旧版静态模式。
 
 记录文化体验，以及由此产生的思考。
 

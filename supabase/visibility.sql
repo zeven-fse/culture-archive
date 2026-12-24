@@ -7,9 +7,15 @@ create table zeven_private.owner (
   user_id uuid unique not null references auth.users(id) on delete cascade
 );
 revoke all on zeven_private.owner from public, anon, authenticated;
+alter table zeven_private.owner enable row level security;
+grant usage on schema zeven_private to authenticated;
+grant select (user_id) on zeven_private.owner to authenticated;
+create policy owner_self on zeven_private.owner for select to authenticated
+  using (user_id = (select auth.uid()));
+
 create function public.zeven_is_owner() returns boolean
-language sql stable security definer set search_path = ''
-as $$ select exists(select 1 from zeven_private.owner where user_id = auth.uid()) $$;
+language sql stable security invoker set search_path = ''
+as $$ select exists(select 1 from zeven_private.owner where user_id = (select auth.uid())) $$;
 revoke all on function public.zeven_is_owner() from public, anon, authenticated;
 grant execute on function public.zeven_is_owner() to authenticated;
 
@@ -30,6 +36,7 @@ begin
   new.revision := gen_random_uuid();
   return new;
 end $$;
+revoke all on function zeven_private.new_revision() from public, anon, authenticated;
 create trigger refresh_revision before update on public.zeven_articles
   for each row execute function zeven_private.new_revision();
 
@@ -37,10 +44,10 @@ alter table public.zeven_articles enable row level security;
 revoke all on public.zeven_articles from public, anon, authenticated;
 grant select on public.zeven_articles to anon, authenticated;
 grant update (is_public) on public.zeven_articles to authenticated;
-create policy public_pages on public.zeven_articles for select to anon, authenticated
+create policy public_pages on public.zeven_articles for select to anon
   using (is_public);
 create policy owner_library on public.zeven_articles for select to authenticated
-  using ((select public.zeven_is_owner()));
+  using (is_public or (select public.zeven_is_owner()));
 create policy owner_visibility on public.zeven_articles for update to authenticated
   using ((select public.zeven_is_owner())) with check ((select public.zeven_is_owner()));
 commit;

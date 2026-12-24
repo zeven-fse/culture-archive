@@ -1,6 +1,6 @@
 import production from './production.json';
 
-// Enable only after the owner and the existing public articles have been verified.
+// Browser configuration may contain only the project URL and publishable key.
 export const url = import.meta.env.PUBLIC_ZEVEN_URL?.trim() ?? production.url;
 export const key = import.meta.env.PUBLIC_ZEVEN_KEY?.trim() ?? production.publishableKey;
 if ((production.url || production.publishableKey || url || key) && (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !/^sb_publishable_[\w-]+$/.test(key))) {
